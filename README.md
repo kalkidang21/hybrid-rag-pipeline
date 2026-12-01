@@ -4,7 +4,7 @@ A step-by-step Retrieval-Augmented Generation (RAG) system built from scratch in
 
 ## Project Progress
 - [x] Step 1: Project setup & sample internal company docs (`docs/`)
-- [ ] Step 2: Document loader (`src/loader.py`)
+- [x] Step 2: Document loader (`src/loader.py`)
 - [ ] Step 3: Index-card chunker (`src/chunker.py`)
 - [ ] Step 4: Exact-word search (BM25)
 - [ ] Step 5: Meaning search (Gemini embeddings)
