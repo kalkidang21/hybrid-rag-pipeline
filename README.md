@@ -1,0 +1,14 @@
+# Hybrid RAG Pipeline over Internal Docs
+
+A step-by-step Retrieval-Augmented Generation (RAG) system built from scratch in Python — with smart chunking, hybrid search (keyword + semantic), cited Gemini answers, and citation verification.
+
+## Project Progress
+- [x] Step 1: Project setup & sample internal company docs (`docs/`)
+- [ ] Step 2: Document loader (`src/loader.py`)
+- [ ] Step 3: Index-card chunker (`src/chunker.py`)
+- [ ] Step 4: Exact-word search (BM25)
+- [ ] Step 5: Meaning search (Gemini embeddings)
+- [ ] Step 6: Hybrid Search (Reciprocal Rank Fusion)
+- [ ] Step 7: Cited AI answers (Gemini)
+- [ ] Step 8: Citation verification (hallucination check)
+- [ ] Step 9: Local Web UI
