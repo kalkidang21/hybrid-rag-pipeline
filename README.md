@@ -6,7 +6,7 @@ A step-by-step Retrieval-Augmented Generation (RAG) system built from scratch in
 - [x] Step 1: Project setup & sample internal company docs (`docs/`)
 - [x] Step 2: Document loader (`src/loader.py`)
 - [x] Step 3: Index-card chunker (`src/chunker.py`)
-- [ ] Step 4: Exact-word search (BM25)
+- [x] Step 4: Exact-word search (`src/keyword_search.py`)
 - [ ] Step 5: Meaning search (Gemini embeddings)
 - [ ] Step 6: Hybrid Search (Reciprocal Rank Fusion)
 - [ ] Step 7: Cited AI answers (Gemini)
