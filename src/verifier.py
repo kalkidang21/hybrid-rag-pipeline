@@ -5,6 +5,9 @@ import json
 from google import genai
 from google.genai import types
 
+from src.loader import load_documents
+from src.chunker import chunk_documents
+from src.hybrid_search import SearchResult
 from src.generator import (
     CITATION_PATTERN,
     GENERATION_MODEL,
@@ -252,3 +255,68 @@ class CitationVerifier:
             claims=claim_checks,
             warnings=warnings,
         )
+
+
+def format_verification_report(report: VerificationReport) -> str:
+    """Turn a VerificationReport into a clean, human-readable summary."""
+    if report.is_refusal:
+        return "Verification: PASSED (honest refusal — no hallucination)"
+
+    percent = round(report.grounded_ratio * 100)
+    status = "PASSED" if report.passed else "FLAGGED"
+    lines = [f"Verification: {status} ({percent}% grounded)"]
+    for warning in report.warnings:
+        lines.append(f"  - {warning}")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    # Offline demo: uses your real docs/ cards (0 API calls needed!)
+    docs = load_documents("docs")
+    cards = chunk_documents(docs)
+
+    # Grab the EXP-204 card from docs/expense_reimbursement.md
+    meals_card = next(c for c in cards if "EXP-204" in c.text)
+    sample_sources = [SearchResult(card=meals_card, rrf_score=0.032)]
+
+    verifier = CitationVerifier()
+
+    # Case 1: Accurate, properly cited answer
+    good_answer = CitedAnswer(
+        question="What is the client dinner limit under EXP-204?",
+        answer=(
+            "Under EXP-204, individual travel meals are capped at $85 per day [1]. "
+            "Client dinners have a soft cap of $110 per person [1]."
+        ),
+        sources=sample_sources,
+        cited_indices=[1],
+    )
+
+    # Case 2: Hallucinated answer (wrong price, uncited claim, and fake citation [9])
+    bad_answer = CitedAnswer(
+        question="What is the client dinner limit under EXP-204?",
+        answer=(
+            "Client dinners have a cap of $500 per person [1]. "
+            "Free wine is always covered by Finance. "
+            "Team offsites happen every Friday [9]."
+        ),
+        sources=sample_sources,
+        cited_indices=[1, 9],
+    )
+
+    # Case 3: Honest refusal for a question not in the docs
+    refusal_answer = CitedAnswer(
+        question="Can I bring my dog to the office?",
+        answer="I couldn't find that information in the provided company documents.",
+        sources=sample_sources,
+        cited_indices=[],
+    )
+
+    for label, sample in [
+        ("Case 1 — Good Cited Answer", good_answer),
+        ("Case 2 — Hallucinated Answer", bad_answer),
+        ("Case 3 — Honest Refusal", refusal_answer),
+    ]:
+        print(f"\n=== {label} ===")
+        report = verifier.verify(sample)
+        print(format_verification_report(report))

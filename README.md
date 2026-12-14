@@ -10,5 +10,5 @@ A step-by-step Retrieval-Augmented Generation (RAG) system built from scratch in
 - [x] Step 5: Meaning search (`src/semantic_search.py`)
 - [x] Step 6: Hybrid Search (Reciprocal Rank Fusion) (`src/hybrid_search.py`)
 - [x] Step 7: Cited AI answers (Gemini) (`src/generator.py`)
-- [ ] Step 8: Citation verification (hallucination check)
+- [x] Step 8: Citation verification (hallucination check) (`src/verifier.py`)
 - [ ] Step 9: Local Web UI
