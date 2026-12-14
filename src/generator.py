@@ -2,8 +2,13 @@
 
 from dataclasses import dataclass
 import re
+from google import genai
+from google.genai import types
 
 from src.hybrid_search import SearchResult
+
+
+GENERATION_MODEL = "gemini-2.5-flash"
 
 
 SYSTEM_INSTRUCTION = """You are a helpful internal company assistant.
@@ -56,3 +61,50 @@ def extract_cited_indices(answer_text: str) -> list[int]:
         if num not in seen:
             seen.append(num)
     return seen
+
+
+class AnswerGenerator:
+    """Sends the question + numbered source cards to Gemini to get a cited answer."""
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str = GENERATION_MODEL,
+        temperature: float = 0.2,
+    ):
+        self.client = genai.Client(api_key=api_key)
+        self.model = model
+        self.temperature = temperature
+
+    def generate(self, question: str, results: list[SearchResult]) -> CitedAnswer:
+        """Generate a grounded, cited answer from the retrieved SearchResults."""
+        # If Hybrid Search returned zero cards, don't waste an API call or risk guessing
+        if not results:
+            return CitedAnswer(
+                question=question,
+                answer="I couldn't find any relevant company documents for that question.",
+                sources=[],
+                cited_indices=[],
+            )
+
+        prompt = build_prompt(question, results)
+        response = self.client.models.generate_content(
+            model=self.model,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_INSTRUCTION,
+                temperature=self.temperature,
+            ),
+        )
+
+        answer_text = (response.text or "").strip()
+        if not answer_text:
+            answer_text = "I couldn't generate an answer from the provided company documents."
+
+        cited_indices = extract_cited_indices(answer_text)
+        return CitedAnswer(
+            question=question,
+            answer=answer_text,
+            sources=results,
+            cited_indices=cited_indices,
+        )
