@@ -1,11 +1,15 @@
 """Step 7: Cited AI Answers — builds grounded prompts and generates cited answers with Gemini."""
 
 from dataclasses import dataclass
+import os
 import re
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from src.hybrid_search import SearchResult
+from src.loader import load_documents
+from src.chunker import chunk_documents
+from src.hybrid_search import HybridSearcher, SearchResult
 
 
 GENERATION_MODEL = "gemini-2.5-flash"
@@ -108,3 +112,42 @@ class AnswerGenerator:
             sources=results,
             cited_indices=cited_indices,
         )
+
+
+def format_sources_legend(cited: CitedAnswer) -> str:
+    """Build a readable list of the numbered sources that Gemini cited."""
+    lines = []
+    for idx in cited.cited_indices:
+        if 1 <= idx <= len(cited.sources):
+            card = cited.sources[idx - 1].card
+            lines.append(f"  [{idx}] {card.source} | {card.section}")
+        else:
+            lines.append(f"  [{idx}] (WARNING: invalid citation index!)")
+    return "\n".join(lines) if lines else "  (No sources cited)"
+
+
+if __name__ == "__main__":
+    load_dotenv(".env")
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if not api_key or api_key == "your_api_key_here":
+        print("Missing GEMINI_API_KEY in .env! Add your free key from https://aistudio.google.com/apikey")
+        raise SystemExit(1)
+
+    docs = load_documents("docs")
+    cards = chunk_documents(docs)
+    searcher = HybridSearcher(cards, api_key=api_key)
+    generator = AnswerGenerator(api_key=api_key)
+
+    test_questions = [
+        "Can I work from Japan for 3 weeks? What form do I need?",
+        "How do I fix ERR_DB_POOL_99?",
+        "What is NovaGrid's policy on bringing pets to the office?",
+    ]
+
+    for q in test_questions:
+        print("\n" + "=" * 60)
+        print(f"Question: {q}")
+        hits = searcher.search(q, top_k=4)
+        result = generator.generate(q, hits)
+        print(f"\nAnswer:\n{result.answer}")
+        print(f"\nSources Cited:\n{format_sources_legend(result)}")
