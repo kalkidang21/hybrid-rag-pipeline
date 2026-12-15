@@ -64,12 +64,14 @@ def main() -> None:
         help="Runs an extra Gemini check on each claim to catch subtle meaning flips.",
     )
 
-    # --- Quick Sample Question Buttons ---
+    # --- Quick Sample Question Buttons (2x2 grid so labels never truncate) ---
     st.write("**Try a sample question:**")
-    cols = st.columns(len(SAMPLE_QUESTIONS))
-    for col, sample_q in zip(cols, SAMPLE_QUESTIONS):
-        if col.button(sample_q, use_container_width=True):
-            st.session_state["question"] = sample_q
+    for row_start in range(0, len(SAMPLE_QUESTIONS), 2):
+        row_questions = SAMPLE_QUESTIONS[row_start : row_start + 2]
+        cols = st.columns(2)
+        for col, sample_q in zip(cols, row_questions):
+            if col.button(sample_q, use_container_width=True):
+                st.session_state["question"] = sample_q
 
     # --- Main Question Input ---
     question = st.text_input(

@@ -12,7 +12,7 @@ from src.chunker import chunk_documents
 from src.hybrid_search import HybridSearcher, SearchResult
 
 
-GENERATION_MODEL = "gemini-2.5-flash"
+GENERATION_MODEL = "gemini-3.5-flash-lite"
 
 
 SYSTEM_INSTRUCTION = """You are a helpful internal company assistant.
