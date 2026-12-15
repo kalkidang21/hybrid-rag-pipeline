@@ -22,11 +22,18 @@ def load_pipeline(api_key: str) -> RAGPipeline:
 
 
 def get_api_key() -> str:
-    """Read GEMINI_API_KEY from .env, or let the user enter it safely in the sidebar."""
+    """Read GEMINI_API_KEY from .env, Streamlit Cloud secrets, or the sidebar."""
     load_dotenv(".env")
     env_key = (os.getenv("GEMINI_API_KEY") or "").strip()
     if env_key and env_key != "your_api_key_here":
         return env_key
+
+    try:
+        secret_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+        if secret_key and secret_key != "your_api_key_here":
+            return secret_key
+    except Exception:
+        pass
 
     return st.sidebar.text_input(
         "Gemini API Key",
